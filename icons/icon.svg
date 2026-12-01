@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="75%">
+      <stop offset="0" stop-color="#1a0a3a"/>
+      <stop offset=".55" stop-color="#0a0a2a"/>
+      <stop offset="1" stop-color="#03040c"/>
+    </radialGradient>
+    <radialGradient id="neb1" cx="22%" cy="25%" r="45%">
+      <stop offset="0" stop-color="hsl(255,75%,50%)" stop-opacity=".45"/>
+      <stop offset="1" stop-color="hsl(255,75%,50%)" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="neb2" cx="82%" cy="78%" r="50%">
+      <stop offset="0" stop-color="hsl(310,75%,50%)" stop-opacity=".38"/>
+      <stop offset="1" stop-color="hsl(310,75%,50%)" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="neb3" cx="80%" cy="18%" r="35%">
+      <stop offset="0" stop-color="hsl(200,90%,55%)" stop-opacity=".30"/>
+      <stop offset="1" stop-color="hsl(200,90%,55%)" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#25d9ff" stop-opacity=".45"/>
+      <stop offset=".5" stop-color="#25d9ff" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#25d9ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="thrust" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffb060" stop-opacity=".95"/>
+      <stop offset=".35" stop-color="#ff9a40" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#ff9a40" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="cockpit" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#bff0ff"/>
+      <stop offset=".4" stop-color="#6ad0ff" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#6ad0ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="podglow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#7dffb0" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#7dffb0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wing" x1="-26" y1="0" x2="26" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1c5b9a"/>
+      <stop offset=".5" stop-color="#5fc8ff"/>
+      <stop offset="1" stop-color="#1c5b9a"/>
+    </linearGradient>
+    <linearGradient id="body" x1="-9" y1="0" x2="9" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#cfe9ff"/>
+      <stop offset=".5" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#9cc8ee"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6ad0ff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#6ad0ff" stop-opacity=".9"/>
+    </linearGradient>
+  </defs>
+
+  <!-- space -->
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <rect width="512" height="512" fill="url(#neb1)"/>
+  <rect width="512" height="512" fill="url(#neb2)"/>
+  <rect width="512" height="512" fill="url(#neb3)"/>
+
+  <!-- stars -->
+  <g fill="#cfe8ff">
+    <rect x="62" y="88" width="3" height="3" opacity=".8"/>
+    <rect x="118" y="40" width="2" height="2" opacity=".6"/>
+    <rect x="402" y="66" width="3" height="3" opacity=".9"/>
+    <rect x="452" y="148" width="2" height="2" opacity=".6"/>
+    <rect x="38" y="232" width="2" height="2" opacity=".7"/>
+    <rect x="470" y="300" width="3" height="3" opacity=".8"/>
+    <rect x="86" y="398" width="3" height="3" opacity=".7"/>
+    <rect x="420" y="452" width="2" height="2" opacity=".6"/>
+    <rect x="300" y="34" width="2" height="2" opacity=".7"/>
+    <rect x="200" y="470" width="2" height="2" opacity=".5"/>
+    <rect x="58" y="330" width="2" height="2" opacity=".5"/>
+    <rect x="356" y="474" width="3" height="3" opacity=".7"/>
+    <rect x="150" y="128" width="2" height="2" opacity=".5"/>
+    <rect x="372" y="150" width="2" height="2" opacity=".5"/>
+  </g>
+  <!-- streak stars -->
+  <g fill="#cfe8ff" opacity=".25">
+    <rect x="396" y="64" width="16" height="2"/>
+    <rect x="80" y="396" width="16" height="2"/>
+  </g>
+
+  <!-- player shots -->
+  <g>
+    <rect x="203" y="22" width="5.2" height="44" rx="2.6" fill="url(#beam)"/>
+    <rect x="304" y="22" width="5.2" height="44" rx="2.6" fill="url(#beam)"/>
+    <rect x="249" y="0" width="14" height="70" rx="7" fill="#9fe6ff" opacity=".25"/>
+    <rect x="252" y="6" width="8" height="54" rx="4" fill="#ffffff"/>
+  </g>
+
+  <!-- ship halo -->
+  <circle cx="256" cy="262" r="210" fill="url(#halo)"/>
+
+  <!-- ship: geometry from drawPlayer(), scaled -->
+  <g transform="translate(256 228) scale(6.0)">
+    <!-- engine flame -->
+    <ellipse cx="0" cy="24" rx="12" ry="16" fill="url(#thrust)"/>
+    <polygon points="-5,18 0,45 5,18" fill="#ffe9a0"/>
+    <polygon points="-3,18 0,36 3,18" fill="#ffffff"/>
+    <!-- wings -->
+    <polygon points="-5,-4 -26,16 -21,22 -9,16 -5,16" fill="url(#wing)" stroke="#bfeaff" stroke-width="1.2" stroke-linejoin="round"/>
+    <polygon points="5,-4 26,16 21,22 9,16 5,16" fill="url(#wing)" stroke="#bfeaff" stroke-width="1.2" stroke-linejoin="round"/>
+    <!-- wing cannons (weapon lv3+) -->
+    <rect x="-20" y="2" width="4" height="16" fill="#bfeaff"/>
+    <rect x="16" y="2" width="4" height="16" fill="#bfeaff"/>
+    <circle cx="-18" cy="0" r="4" fill="url(#podglow)"/>
+    <circle cx="18" cy="0" r="4" fill="url(#podglow)"/>
+    <!-- fins (weapon lv5) -->
+    <polygon points="-10,10 -14,22 -8,22" fill="#7dffb0"/>
+    <polygon points="10,10 14,22 8,22" fill="#7dffb0"/>
+    <!-- fuselage -->
+    <polygon points="0,-24 6,-6 9,14 5,20 -5,20 -9,14 -6,-6" fill="url(#body)" stroke="#7fb8e8" stroke-width="1.2" stroke-linejoin="round"/>
+    <!-- cockpit -->
+    <polygon points="0,-14 3.5,-4 0,3 -3.5,-4" fill="#1b3a66"/>
+    <circle cx="0" cy="-6" r="6" fill="url(#cockpit)"/>
+  </g>
+</svg>
