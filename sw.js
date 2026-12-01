@@ -1,5 +1,5 @@
 // Starfall Vanguard service worker: precache everything, serve cache-first (fully offline).
-const CACHE = 'starfall-v1';
+const CACHE = 'starfall-v2';
 const ASSETS = [
   './',
   './index.html',

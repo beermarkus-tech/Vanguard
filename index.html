@@ -22,7 +22,10 @@ canvas{display:block;touch-action:none;background:#000;box-shadow:0 0 60px rgba(
 <script>
 'use strict';
 // ===== CORE =====
-const W=480,H=800;
+// Base layout is 480x800; the play field widens/lengthens to match the screen's aspect ratio.
+const BW=480,BH=800,MAX_ASPECT=1;
+let W=BW,H=BH,VW=BW,VH=BH,OX=0,OY=0;
+const bgC={},starC={};
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -30,10 +33,13 @@ const lerp=(a,b,t)=>a+(b-a)*t;
 const TAU=Math.PI*2;
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function resize(){
-  const vw=window.innerWidth,vh=window.innerHeight;
-  const sc=Math.min(vw/W,vh/H),dpr=Math.min(window.devicePixelRatio||1,2);
-  cv.width=Math.round(W*sc*dpr);cv.height=Math.round(H*sc*dpr);
-  cv.style.width=(W*sc)+'px';cv.style.height=(H*sc)+'px';
+  const vw=window.innerWidth,vh=window.innerHeight,a=Math.min(vw/vh,MAX_ASPECT);
+  if(a>=BW/BH){VH=BH;VW=Math.round(BH*a);}else{VW=BW;VH=Math.round(BW/a);}
+  OX=(VW-BW)/2;OY=(VH-BH)/2;
+  const sc=Math.min(vw/VW,vh/VH),dpr=Math.min(window.devicePixelRatio||1,2);
+  cv.width=Math.round(VW*sc*dpr);cv.height=Math.round(VH*sc*dpr);
+  cv.style.width=(VW*sc)+'px';cv.style.height=(VH*sc)+'px';
+  for(const k in bgC)delete bgC[k];for(const k in starC)delete starC[k];
 }
 window.addEventListener('resize',resize);resize();
 
@@ -94,7 +100,7 @@ function txt(c,s,x,y,size,color,align,weight,gl){
 const keys={};
 const ptr={down:false,id:null,sx:0,sy:0,px:0,py:0,tx:0,ty:0,x:0,y:0};
 let btns=[];
-function toGame(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H];}
+function toGame(e){const r=cv.getBoundingClientRect();let x=(e.clientX-r.left)/r.width*VW,y=(e.clientY-r.top)/r.height*VH;if(scene!=='play'){x-=OX;y-=OY;}return[x,y];}
 function hitBtn(x,y){for(let i=btns.length-1;i>=0;i--){const b=btns[i];if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)return b;}return null;}
 function button(c,id,x,y,w,h,label,o){
   o=o||{};btns.push({x,y,w,h,fn:o.fn,id});
@@ -282,6 +288,7 @@ const maxSpd=()=>340+55*S.up.spd;
 const bombDmg=()=>expDps(G.L)*3.5*(1+.25*S.up.bomb);
 
 function newRun(L){
+  W=VW;H=VH;
   const lv=genLevel(L),mercy=Math.min(.2,.05*(S.fails[L]||0)),D=DIFFS[S.diff];
   G={L,lv,t:0,evI:0,phase:'intro',pt:0,ts:1,shake:0,flash:0,score:0,kills:0,hits:0,credits:0,combo:0,comboT:0,maxCombo:0,
    coinChain:0,coinT:0,en:[],pb:[],eb:[],pk:[],pa:[],tx:[],boss:null,paused:false,hpS:hpScale(L)*D.hp*(1-mercy),
@@ -684,7 +691,6 @@ function failLevel(){
   scene='failed';sceneT=0;Music.stop();Snd.fail();
 }
 // ===== RENDER: BACKGROUND =====
-const bgC={},starC={};
 function mkCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
 function makeBg(wi){
   const w=WORLDS[wi],c=mkCanvas(W,H),g=c.getContext('2d'),r=mulberry(wi*97+5);
@@ -718,6 +724,8 @@ function planetSprite(hue,r){
   for(let i=0;i<5;i++){g.beginPath();g.ellipse(m,m-r*.6+i*r*.3,r*1.1,r*.07,0,0,TAU);g.fill();}
   return planetC[k]=c;
 }
+// Menus are laid out in a centered 480x800 box; their background still fills the whole screen.
+function menuBg(c,wi,off,t){c.save();const k=cv.width/VW;c.setTransform(k,0,0,k,0,0);const w=W,h=H;W=VW;H=VH;drawBg(c,wi,off,t);W=w;H=h;c.restore();}
 function drawBg(c,wi,off,t){
   const w=WORLDS[wi];
   c.drawImage(bgC[wi]||makeBg(wi),0,0);
@@ -968,7 +976,7 @@ function panelBg(c,y,h){c.fillStyle='rgba(6,10,28,.72)';rrect(c,16,y,W-32,h,16);
 function header(c,title,sub){txt(c,title,W/2,48,28,'#fff',null,'900','#6ad0ff');if(sub)txt(c,sub,W/2,76,13,'#9aa6d0',null,'700');
   txt(c,'◆ '+S.credits,W-18,24,16,'#ffd84a','right','800');}
 function sceneTitle(c){
-  drawBg(c,0,menuOff,0);
+  menuBg(c,0,menuOff,0);
   const t=sceneT;
   txt(c,'STARFALL',W/2,118,64,'#fff',null,'900','#25d9ff');txt(c,'VANGUARD',W/2,172,36,'#ff6a8a',null,'900','#ff3a6a');
   drawPlayer(c,W/2,300+Math.sin(t*2)*8,Math.sin(t)*.4,1+Math.floor((t/2)%5),t,0,1);
@@ -986,7 +994,7 @@ function sceneTitle(c){
   txt(c,'Collect P for firepower, spend credits in the Hangar',W/2,752,12,'#7dffb0',null,'700');
 }
 function sceneLevels(c){
-  const wi=Math.floor((selLevel-1)/6);drawBg(c,wi,menuOff,0);header(c,'SELECT LEVEL','24 sectors · every level ends with a boss');
+  const wi=Math.floor((selLevel-1)/6);menuBg(c,wi,menuOff,0);header(c,'SELECT LEVEL','24 sectors · every level ends with a boss');
   for(let w=0;w<4;w++){
     const y0=96+w*128;txt(c,WORLDS[w].name.toUpperCase(),20,y0,13,'hsl('+WORLDS[w].eh+',90%,70%)','left','800');
     for(let i=0;i<6;i++){
@@ -1006,7 +1014,7 @@ function sceneLevels(c){
   button(c,'hg2',W/2+5,736,(W-90)/2,40,'HANGAR',{fn:()=>{shopNext=selLevel;go('hangar');results=null;Snd.click();},size:15,color:'#ffb040'});
 }
 function sceneHangar(c){
-  drawBg(c,Math.floor((shopNext-1)/6),menuOff,0);header(c,'HANGAR','Upgrade your ship between missions');
+  menuBg(c,Math.floor((shopNext-1)/6),menuOff,0);header(c,'HANGAR','Upgrade your ship between missions');
   UPS.forEach((u,i)=>{
     const y=92+i*69,l=S.up[u.k],maxed=l>=u.max,cost=maxed?0:upCost(u,l),can=!maxed&&S.credits>=cost;
     rrect(c,14,y,W-28,62,12);c.fillStyle='rgba(8,12,30,.8)';c.fill();c.strokeStyle='rgba(106,208,255,.25)';c.lineWidth=1.5;c.stroke();
@@ -1022,7 +1030,7 @@ function sceneHangar(c){
 }
 function sceneResults(c){
   const r=results;r.t=sceneT;const t=r.t;
-  drawBg(c,Math.floor((r.L-1)/6),menuOff,0);
+  menuBg(c,Math.floor((r.L-1)/6),menuOff,0);
   txt(c,'SECTOR CLEARED',W/2,64,34,'#7dffb0',null,'900','#2aff90');txt(c,'LEVEL '+r.L+' — '+NAMES[r.L-1].toUpperCase(),W/2,96,14,'#cfe8ff',null,'700');
   panelBg(c,118,520);
   for(let i=0;i<3;i++){const on=r.st[i],tt=.5+i*.5;const sc=t>tt?Math.min(1,(t-tt)*5):0;
@@ -1046,7 +1054,7 @@ function sceneResults(c){
     button(c,'rp',W/2+10,718,(W-80)/2,52,'REPLAY',{fn:()=>startLevel(r.L),color:'#8890b8',size:16});}
 }
 function sceneFailed(c){
-  const r=results;drawBg(c,Math.floor((r.L-1)/6),menuOff,0);c.fillStyle='rgba(40,0,10,.35)';c.fillRect(0,0,W,H);
+  const r=results;menuBg(c,Math.floor((r.L-1)/6),menuOff,0);c.fillStyle='rgba(40,0,10,.35)';c.fillRect(-OX,-OY,VW,VH);
   txt(c,'SHIP DESTROYED',W/2,110,36,'#ff5a7a',null,'900','#ff0030');txt(c,'LEVEL '+r.L+' — '+NAMES[r.L-1].toUpperCase(),W/2,146,14,'#cfe8ff',null,'700');
   panelBg(c,180,260);
   txt(c,'SCORE',40,224,14,'#9aa6d0','left','700');txt(c,String(r.score),W-40,224,18,'#fff','right','800');
@@ -1074,7 +1082,8 @@ function frame(now){
   requestAnimationFrame(frame);
   let dt=Math.min(.05,(now-lastT)/1000);lastT=now;if(!(dt>0))dt=.016;
   sceneT+=dt;menuOff+=dt*60;
-  const k=cv.width/W;ctx.setTransform(k,0,0,k,0,0);ctx.clearRect(0,0,W,H);
+  const k=cv.width/VW;ctx.setTransform(k,0,0,k,0,0);ctx.clearRect(0,0,VW,VH);
+  if(scene==='play'){W=VW;H=VH;}else{W=BW;H=BH;ctx.setTransform(k,0,0,k,k*OX,k*OY);}
   btns=[];
   if(scene==='play')scenePlay(ctx,dt);
   else if(scene==='title')sceneTitle(ctx);else if(scene==='levels')sceneLevels(ctx);else if(scene==='hangar')sceneHangar(ctx);
