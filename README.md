@@ -1,6 +1,6 @@
 # Starfall Vanguard
 
-An installable, offline-capable PWA build of the Starfall Vanguard arcade shooter.
+An installable, offline-capable PWA arcade shooter: 36 levels across 6 worlds, 12 bosses, 6 weapons, 15 ship upgrades, Endless mode and 28 medals.
 
 ## Files
 - `index.html`: the game (single canvas, no dependencies)
